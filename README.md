@@ -35,6 +35,7 @@ License: AGPL-3.0, same as upstream ([LICENSE](LICENSE)).
 - The OpenRouter engines (one free pool shared by all its users) and Mistral's free tier (2 requests a minute at most) answered 429 just when they were needed. They were replaced by engines with a quota of their own, or with a public web endpoint that needs no key.
 - ModernMT's web translator stopped answering ("your account status is suspended"): ModernMT turns into Lara, which is paid, and closes at the end of 2026, so the engine was removed.
 - When every Gemini Flash model was overloaded at once, Gemini failed: its model list now ends with two lite models, the whole list is tried, and the error says what each model answered.
+- Groq and Qwen retried the same model after a 429 and then gave up, never moving to the next model of the list, and the error didn't say which limit was hit; Groq's voice went silent when it failed. Now a rate-limited model is skipped until its limit frees up, the error says which limit and when, and Google reads instead.
 - The chosen language was lost when switching engines, because each engine names some languages its own way (`es` / `es-ES`, `zh-CN` / `zh-Hans`, `nb` / `no`).
 - TTS links weren't escaped, and `/switchlanguages` answered with a 301 that browsers cached.
 - Only one engine could be disabled at a time (chained `_ENABLED` checks).
@@ -45,7 +46,7 @@ License: AGPL-3.0, same as upstream ([LICENSE](LICENSE)).
 ## Features
 
 - New engines: Gemini, TexTra (NICT, Japanese), Groq, Qwen (through Groq), Cohere, Microsoft Translator (with romanization of non-Latin scripts) and Langbly, plus Papago and Volcengine through the public endpoints of their own web translators.
-- Model preference lists: when a provider retires a model, Gemini, Groq, Qwen and Cohere move on to the next one without touching the configuration (Gemini also when a model is saturated).
+- Model preference lists: when a provider retires a model, Gemini, Groq, Qwen and Cohere move on to the next one without touching the configuration (Gemini also when a model is saturated; Groq and Qwen also when a model hits its rate limit).
 - Dictionary and alternative words: senses, examples and paraphrases from the LLM engines, alternatives from MyMemory, TexTra's system dictionary for Japanese pairs, and Microsoft Translator's dictionary with examples for pairs with English.
 - Text-to-speech with Microsoft (neural voices for most languages, through Azure Speech with a key, and through Edge's read-aloud service, with no key, as its backup or without a key), TexTra (Japanese, English, Chinese, Korean) and Groq (English, Arabic), besides Google. Each side of a translation is read in its own language: by the engine's own voice when it has that language, otherwise by Microsoft, or by Google.
 - Long texts are read aloud in streamed chunks: audio starts as soon as the first chunk is ready.
